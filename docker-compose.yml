@@ -32,6 +32,7 @@ services:
       CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_URL: http://discovery-server:8761/eureka/
       EUREKA_ENABLED: "true"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       CUSTOMER_URL: http://customer-service:8081
       CREDIT_URL: http://credit-service:8083
       MONGODB_URI: mongodb://mongo:27017/customer_db?replicaSet=rs0
@@ -49,6 +50,7 @@ services:
       CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_URL: http://discovery-server:8761/eureka/
       EUREKA_ENABLED: "true"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       CUSTOMER_URL: http://customer-service:8081
       CREDIT_URL: http://credit-service:8083
       MONGODB_URI: mongodb://mongo:27017/account_db?replicaSet=rs0
@@ -66,6 +68,7 @@ services:
       CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_URL: http://discovery-server:8761/eureka/
       EUREKA_ENABLED: "true"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       CUSTOMER_URL: http://customer-service:8081
       CREDIT_URL: http://credit-service:8083
       MONGODB_URI: mongodb://mongo:27017/credit_db?replicaSet=rs0
@@ -81,6 +84,7 @@ services:
       CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_URL: http://discovery-server:8761/eureka/
       EUREKA_ENABLED: "true"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       CUSTOMER_URL: http://customer-service:8081
       CREDIT_URL: http://credit-service:8083
 volumes:
