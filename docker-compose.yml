@@ -1,0 +1,87 @@
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - bank-mongo:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'try { rs.status().ok } catch (e) { rs.initiate({_id: \"rs0\", members: [{_id: 0, host: \"mongo:27017\"}]}); 0 }' | grep -q 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  config-server:
+    build: ../config-server
+    ports: ["8888:8888"]
+    volumes: ["./:/configuration:ro"]
+    environment:
+      CONFIG_REPOSITORY: file:/configuration
+  discovery-server:
+    build: ../discovery-server
+    ports: ["8761:8761"]
+  customer-service:
+    build: ../customer-service
+    ports: ["8081:8081"]
+    depends_on:
+      config-server:
+        condition: service_started
+      discovery-server:
+        condition: service_started
+      mongo:
+        condition: service_healthy
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      EUREKA_ENABLED: "true"
+      CUSTOMER_URL: http://customer-service:8081
+      CREDIT_URL: http://credit-service:8083
+      MONGODB_URI: mongodb://mongo:27017/customer_db?replicaSet=rs0
+  account-service:
+    build: ../account-service
+    ports: ["8082:8082"]
+    depends_on:
+      config-server:
+        condition: service_started
+      discovery-server:
+        condition: service_started
+      mongo:
+        condition: service_healthy
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      EUREKA_ENABLED: "true"
+      CUSTOMER_URL: http://customer-service:8081
+      CREDIT_URL: http://credit-service:8083
+      MONGODB_URI: mongodb://mongo:27017/account_db?replicaSet=rs0
+  credit-service:
+    build: ../credit-service
+    ports: ["8083:8083"]
+    depends_on:
+      config-server:
+        condition: service_started
+      discovery-server:
+        condition: service_started
+      mongo:
+        condition: service_healthy
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      EUREKA_ENABLED: "true"
+      CUSTOMER_URL: http://customer-service:8081
+      CREDIT_URL: http://credit-service:8083
+      MONGODB_URI: mongodb://mongo:27017/credit_db?replicaSet=rs0
+  api-gateway:
+    build: ../api-gateway
+    ports: ["8080:8080"]
+    depends_on:
+      config-server:
+        condition: service_started
+      discovery-server:
+        condition: service_started
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      EUREKA_ENABLED: "true"
+      CUSTOMER_URL: http://customer-service:8081
+      CREDIT_URL: http://credit-service:8083
+volumes:
+  bank-mongo:

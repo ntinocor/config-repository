@@ -1,0 +1,5 @@
+server:
+  port: ${SERVER_PORT:8081}
+spring:
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://127.0.0.1:27017/customer_db}
